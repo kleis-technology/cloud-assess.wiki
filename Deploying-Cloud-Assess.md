@@ -23,8 +23,9 @@ The folder `trusted_library` is organized as follows
 - The `inventory` contains your inventory, i.e. the list of all your physical
   equipments, as well as their impact factors.
 
-Configuring Cloud Assess consists in filling in the various inventories 
-and their related impact files.
+Configuring Cloud Assess consists in filling in the various inventories and
+their related impact files. We assume that you edit the inventory and impact
+files in the folder `inventory`.
 
 ## Datacenters
 
@@ -38,6 +39,49 @@ described in `dc_inventory.csv`. For each datacenter, you need to provide
 - `reserved_power`, the power (in `kW`) you have reserved in the datacenter, e.g. `100 kW`
 - `power_usage_effectiveness`, the power usage effectiveness (dimensionless), e.g. `1.2`
 
+
+Next, you must fill in the impact factors.
+First, the file `dc_impacts.csv` must contain, 
+- for each datacenter identified by its id,
+- for each lifecycle step `manufacturing`, `transport`, `use` and `end-of-life`,
+- the impacts for all the environmental indicators.
+
+You must also fill in the impact factors of the electricity mix, in the file
+`electricity_mix.csv`. This file contains
+- for every geographic location,
+- the impacts for all the environmental indicators.
+
+## Equipments
+
+Cloud Assess considers three kinds of (physical) equipments
+- servers
+- storage equipments
+- network equipments
+We focus on the servers in this tutorial. The other kinds of equipments are
+treated similarly.
+
+The file `server_inventory.csv` should contain the list of all servers that are
+necessary to run your service. In our case, this means all servers where the
+client virtual machines run, and, possibly, other servers (e.g. admin or
+monitoring).
+
+You can organize your servers in pools. For instance, if you have two virtual
+machine offers (e.g., basic and performance), corresponding to two disjoint of
+server resources, you can form two pools of servers.
+
+For each server equipment, in the inventory file `server_inventory.csv`,
+you must provide
+- `id`, a unique identifier, e.g. the model reference of the equipment
+- `pool_id`, a unique pool identifier
+- `dc_id`, the datacenter identifier
+- `power`, the average power consumption (in `W`)
+- `lifespan`, the estimated life span (in `year`) of the equipment
+- `quantity`, the multiplicity (dimensionless) of this equipment in the pool
+
+Next, you must fill in the impact file `server_impacts.csv`
+- for each server, identified by its unique identifier,
+- for each lifecycle step `manufacturing`, `transport`, `use` and `end-of-life`,
+- the impacts for all the environmental indicators.
 
 
 # Deploying Cloud Assess

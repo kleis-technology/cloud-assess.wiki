@@ -1,3 +1,11 @@
+# Life cycle steps
+
+Cloud Assess uses 4 life cycle steps
+- `manufacturing`
+- `transport`
+- `use`
+- `end-of-life`
+
 # Environmental indicators
 
 We describe the environmental indicators available in Cloud Assess.
