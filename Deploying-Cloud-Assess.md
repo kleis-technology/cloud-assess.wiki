@@ -89,7 +89,7 @@ Next, you must fill in the impact file `server_impacts.csv`
 
 To package the inventory, you compress the content of the folder `inventory` in a zip file.
 ```bash
-> cd trusted_library/inventory
+> cd $GIT_ROOT/trusted_library/inventory
 > zip -r ../inventory.zip .
 ```
 Notice that the CSV files must appear at the first level in the archive.
@@ -115,10 +115,44 @@ Archive:  inventory.zip
     56833                     13 files
 ```
 
-Once you have filled in all the required CSV files in the `inventory` folder,
-
 ## Deploying in a K8S cluster
+
+First, create a namespace
+```bash
+> kubectl create ns cloud-assess
+```
+
+A Helm chart is available in the Cloud Assess repository under
+`$GIT_ROOT/charts`. You can deploy Cloud Assess as follows
+```bash
+> cd $GIT_ROOT/charts
+> helm install \
+    --set lca.archive.inventory.content="$(base64 $GIT_ROOT/trusted_library/inventory.zip)"\
+    -n cloud-assess\
+    cloud-assess cloud-assess
+```
+Notice that the file `inventory.zip` is passed to helm as a base64 encoded data.
+By default, the chart creates a deployment (with 1 replica) and a service.
+It also creates a configmap containing the `inventory.zip` content.
 
 ## Automating configuration updates
 
+If your inventory (and impact files) is updated,
+you must redeploy Cloud Assess with this inventory.
+First, package the files under the folder `inventory` in a zip archive `inventory.zip`.
+Then, update the Helm release
+```bash
+> cd $GIT_ROOT/charts
+> helm -n cloud-assess\
+    update cloud-assess cloud-assess\
+    --set lca.archive.inventory.content="$(base64 $GIT_ROOT/trusted_library/inventory.zip)"
+```
+The pods should restart (ensuring that Cloud Assess reboots with the new data).
+
+Request an assessment to check that the server runs correctly.
+Create a port-forward
+```bash
+> kubectl -n cloud-assess port-forward service/cloud-assess 8080:8080
+```
+Use curl or any other tool to post a request on `localhost:8080`. Cf `$GIT_ROOT/samples/virtual_machines.http` for an example.
 
