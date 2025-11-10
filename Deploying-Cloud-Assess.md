@@ -95,24 +95,24 @@ To package the inventory, you compress the content of the folder `inventory` in 
 Notice that the CSV files must appear at the first level in the archive.
 ```bash
 > unzip -l inventory.zip
-    Archive:  inventory.zip
-      Length      Date    Time    Name
-    ---------  ---------- -----   ----
-        17153  11-04-2025 00:20   storage_impacts.csv
-          156  11-04-2025 00:20   storage_space_inventory.csv
-          101  11-04-2025 00:20   dc_inventory.csv
-          113  11-04-2025 00:20   compute_inventory.csv
-          888  11-10-2025 13:33   network_inventory.csv
-          888  11-10-2025 13:31   server_inventory.csv
-          950  11-04-2025 00:20   maintenance_impacts.csv
-          130  11-04-2025 00:20   vm_inventory.csv
-        17153  11-04-2025 00:20   server_impacts.csv
-        17153  11-04-2025 00:20   network_impacts.csv
-          968  11-04-2025 00:20   dc_impacts.csv
-          292  11-04-2025 00:20   electricity_mix.csv
-          888  11-10-2025 13:33   storage_inventory.csv
-    ---------                     -------
-        56833                     13 files
+Archive:  inventory.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    17153  11-04-2025 00:20   storage_impacts.csv
+      156  11-04-2025 00:20   storage_space_inventory.csv
+      101  11-04-2025 00:20   dc_inventory.csv
+      113  11-04-2025 00:20   compute_inventory.csv
+      888  11-10-2025 13:33   network_inventory.csv
+      888  11-10-2025 13:31   server_inventory.csv
+      950  11-04-2025 00:20   maintenance_impacts.csv
+      130  11-04-2025 00:20   vm_inventory.csv
+    17153  11-04-2025 00:20   server_impacts.csv
+    17153  11-04-2025 00:20   network_impacts.csv
+      968  11-04-2025 00:20   dc_impacts.csv
+      292  11-04-2025 00:20   electricity_mix.csv
+      888  11-10-2025 13:33   storage_inventory.csv
+---------                     -------
+    56833                     13 files
 ```
 
 Once you have filled in all the required CSV files in the `inventory` folder,
