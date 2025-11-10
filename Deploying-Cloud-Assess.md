@@ -89,12 +89,12 @@ Next, you must fill in the impact file `server_impacts.csv`
 
 To package the inventory, you compress the content of the folder `inventory` in a zip file.
 ```bash
-cd trusted_library/inventory
-zip -r ../inventory.zip .
+> cd trusted_library/inventory
+> zip -r ../inventory.zip .
 ```
 Notice that the CSV files must appear at the first level in the archive.
 ```bash
-unzip -l inventory.zip
+> unzip -l inventory.zip
     Archive:  inventory.zip
       Length      Date    Time    Name
     ---------  ---------- -----   ----
