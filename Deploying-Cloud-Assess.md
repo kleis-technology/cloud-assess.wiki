@@ -9,7 +9,10 @@ This tutorial will guide you through
 For this tutorial, you will need to checkout the Cloud Assess repository
 ```bash
 git clone https://github.com/kleis-technology/cloud-assess
+cd cloud-assess
+export GIT_ROOT=$(pwd)
 ```
+The commands below use `$GIT_ROOT` to refer to the root of this checkout.
 You will also need 
 - access to a Kubernetes cluster
 - command line tool `helm`
@@ -127,11 +130,12 @@ A Helm chart is available in the Cloud Assess repository under
 ```bash
 > cd $GIT_ROOT/charts
 > helm install \
-    --set lca.archive.inventory.content="$(base64 $GIT_ROOT/trusted_library/inventory.zip)"\
+    --set lca.archive.inventory.content="$(base64 < $GIT_ROOT/trusted_library/inventory.zip)"\
     -n cloud-assess\
     cloud-assess cloud-assess
 ```
 Notice that the file `inventory.zip` is passed to helm as a base64 encoded data.
+The input redirection (`base64 < file`) works with both the GNU (Linux) and BSD (macOS) versions of `base64`.
 By default, the chart creates a deployment (with 1 replica) and a service.
 It also creates a configmap containing the `inventory.zip` content.
 
@@ -144,8 +148,8 @@ Then, update the Helm release
 ```bash
 > cd $GIT_ROOT/charts
 > helm -n cloud-assess\
-    update cloud-assess cloud-assess\
-    --set lca.archive.inventory.content="$(base64 $GIT_ROOT/trusted_library/inventory.zip)"
+    upgrade cloud-assess cloud-assess\
+    --set lca.archive.inventory.content="$(base64 < $GIT_ROOT/trusted_library/inventory.zip)"
 ```
 The pods should restart (ensuring that Cloud Assess reboots with the new data).
 
