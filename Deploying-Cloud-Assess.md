@@ -25,6 +25,8 @@ The folder `trusted_library` is organized as follows
   (e.g. virtual machines).
 - The `inventory` contains your inventory, i.e. the list of all your physical
   equipments, as well as their impact factors.
+- The file `lcaac.yaml` configures the library, and declares the API served by
+  Cloud Assess (key `api`): the endpoints, their request fields and the impacts they return.
 
 Configuring Cloud Assess consists in filling in the various inventories and
 their related impact files. We assume that you edit the inventory and impact
@@ -86,6 +88,22 @@ Next, you must fill in the impact file `server_impacts.csv`
 - for each lifecycle step `manufacturing`, `transport`, `use` and `end-of-life`,
 - the impacts for all the environmental indicators.
 
+## Checking the configuration locally
+
+Before deploying, you can check your inventory with the server itself.
+Cloud Assess is served by the [LCA as Code](https://github.com/kleis-technology/lcaac) command-line tool `lcaac`
+(version 3.3.0 or later, see the README of the repository to install it).
+```bash
+> cd $GIT_ROOT/trusted_library
+> lcaac serve -s lib
+```
+Then post the sample requests of `$GIT_ROOT/samples` on `localhost:8080`, or run the smoke test
+```bash
+> python3 $GIT_ROOT/tests/smoke_test.py http://localhost:8080
+```
+Alternatively, `docker compose up -d` from `$GIT_ROOT` runs the same server in Docker,
+with a swagger ui on [http://localhost/docs/](http://localhost/docs/).
+
 # Deploying Cloud Assess
 
 ## Packaging the configuration
@@ -138,6 +156,16 @@ Notice that the file `inventory.zip` is passed to helm as a base64 encoded data.
 The input redirection (`base64 < file`) works with both the GNU (Linux) and BSD (macOS) versions of `base64`.
 By default, the chart creates a deployment (with 1 replica) and a service.
 It also creates a configmap containing the `inventory.zip` content.
+At startup, the server extracts `inventory.zip` over the inventory of the image.
+
+The image `ghcr.io/kleis-technology/cloud-assess/cloud-assess-app` contains the models (`lib`) and
+the API definition (`lcaac.yaml`) of the trusted library, and the default inventory.
+Only the inventory is provided through the chart.
+If you change the models or the API, build and push your own image from `$GIT_ROOT`
+(see `BUILD.md` in the repository), and set it in the chart with
+`--set image.repository=<your repository> --set image.tag=<your tag>`.
+
+The server does not handle CORS. If browsers on other origins call the API, configure CORS at your ingress.
 
 ## Automating configuration updates
 
@@ -158,5 +186,14 @@ Create a port-forward
 ```bash
 > kubectl -n cloud-assess port-forward service/cloud-assess 8080:8080
 ```
-Use curl or any other tool to post a request on `localhost:8080`. Cf `$GIT_ROOT/samples/virtual_machines.http` for an example.
+Then check the health of the server, and post a request
+```bash
+> curl localhost:8080/health
+{"status":"UP"}
+> curl -X POST localhost:8080/virtual_machines \
+    -H 'Content-Type: application/json' \
+    -d '{"period": "1 hour", "virtual_machines": [{"id": "vm-01", "pool_id": "client_vm", "quantity": 1, "vcpu": "1 vCPU", "ram": "4 GB", "storage": "20 GB"}]}'
+```
+Cf `$GIT_ROOT/samples` for more examples, and the page [[Reference]] for a description of the API.
+The specification of the API is served at `localhost:8080/openapi.json`.
 
